@@ -12,15 +12,15 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Cairo', sans-serif;
-      background: #f8fafc;
+      background: #f1f5f9;
       color: #0f172a;
-      padding: 16px;
+      padding: 14px;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
     .header {
-      background: #0f172a;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
-      padding: 18px 22px;
+      padding: 18px 20px;
       border-radius: 14px;
       display: flex;
       justify-content: space-between;
@@ -28,90 +28,201 @@
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
     }
-    .header h1 { font-size: 1.3rem; font-weight: 800; }
-    .header small { color: #94a3b8; display: block; font-size: 0.82rem; margin-top: 2px; }
+    .header-info h1 { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
+      display: inline-block; box-shadow: 0 0 8px #22c55e;
+    }
+    .status-dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .header-info small { color: #cbd5e1; display: block; font-size: 0.82rem; margin-top: 3px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       font-family: 'Cairo', sans-serif;
-      background: #2563eb;
-      color: #fff;
       border: none;
-      padding: 9px 16px;
+      padding: 9px 14px;
       border-radius: 9px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn:hover { background: #1d4ed8; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-sync { background: #10b981; color: #fff; }
+    .btn-sync:hover { background: #059669; }
+    .btn-sync:disabled { background: #64748b; cursor: not-allowed; opacity: 0.8; }
+
+    /* شريط الإحصائيات السريعة */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
+    .stat-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 1.25rem; color: #0f172a; font-weight: 800; }
+    .stat-box span { font-size: 0.78rem; color: #64748b; font-weight: 600; }
+
+    /* الفلاتر المتطورة */
+    .filters-panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .input, .select {
       font-family: 'Cairo', sans-serif;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      background: #fff;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      background: #f8fafc;
       color: #0f172a;
     }
-    .input { flex: 2; min-width: 240px; }
-    .select { flex: 1; min-width: 200px; }
+    .input:focus, .select:focus { outline: none; border-color: #2563eb; background: #fff; }
+    .input { flex: 2; min-width: 220px; }
+    .select { flex: 1; min-width: 170px; }
+
+    /* أزرار الفلترة السريعة (Chips) */
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .chip {
+      font-family: 'Cairo', sans-serif;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .chip.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    /* الشبكة والكروت */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
       gap: 12px;
     }
     .card {
       background: #fff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      padding: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
     .topic-tag {
       background: #eff6ff;
       color: #1d4ed8;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      display: inline-block;
-      margin-bottom: 8px;
-      align-self: flex-start;
     }
+    .type-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .type-cloud { background: #dcfce7; color: #166534; }
+    .type-local { background: #fef3c7; color: #92400e; }
     .sheet-link {
       display: block;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 800;
       color: #0f172a;
       text-decoration: none;
       margin-bottom: 6px;
       word-break: break-word;
+      line-height: 1.4;
     }
-    .sheet-link span { color: #2563eb; }
     .sheet-link:hover { color: #2563eb; }
-    .meta { font-size: 0.82rem; color: #475569; margin-top: 4px; }
-    .open-btn {
-      display: inline-block;
+    .meta { font-size: 0.8rem; color: #475569; margin-top: 3px; }
+    .card-actions {
+      display: flex;
+      gap: 8px;
       margin-top: 12px;
+    }
+    .open-btn {
+      flex: 1;
       background: #1e293b;
       color: #fff;
       text-decoration: none;
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       text-align: center;
     }
     .open-btn:hover { background: #0f172a; }
+    .copy-btn {
+      font-family: 'Cairo', sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #e2e8f0; }
+
+    /* Toast إشعار منبثق */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      z-index: 9999;
+      display: none;
+    }
     .empty {
       grid-column: 1 / -1;
       text-align: center;
@@ -127,102 +238,229 @@
 <body>
   <div class="container">
     <div class="header">
-      <div>
-        <h1>MOTIVE HUB — الفهرس الشامل الحي</h1>
+      <div class="header-info">
+        <h1><span id="connDot" class="status-dot"></span> MOTIVE HUB — الفهرس الحي</h1>
         <small id="metaText">جاري الاتصال بقاعدة البيانات...</small>
       </div>
-      <button class="btn" onclick="loadSheets()">⟳ تحديث الآن</button>
+      <div class="header-actions">
+        <button id="driveSyncBtn" class="btn btn-sync" onclick="triggerDriveSync()">⚡ مزامنة Drive الآن</button>
+        <button class="btn btn-primary" onclick="loadSheets()">⟳ تحديث القائمة</button>
+      </div>
     </div>
 
-    <div class="controls">
-      <input id="q" class="input" type="text" placeholder="ابحث باسم الشيت أو الموضوع أو المسار..." oninput="render()" />
-      <select id="topicSel" class="select" onchange="render()">
-        <option value="ALL">كل المواضيع</option>
-      </select>
-      <select id="sortSel" class="select" onchange="render()">
-        <option value="topic">ترتيب حسب الموضوع</option>
-        <option value="newest">الأحدث تحديثاً أولاً</option>
-        <option value="name">أبجدياً باسم الشيت</option>
-      </select>
+    <div class="stats-bar">
+      <div class="stat-box"><strong id="statTotal">0</strong><span>إجمالي الملفات</span></div>
+      <div class="stat-box"><strong id="statCloud">0</strong><span>Google Sheets</span></div>
+      <div class="stat-box"><strong id="statLocal">0</strong><span>ملفات Excel</span></div>
+      <div class="stat-box"><strong id="statShown">0</strong><span>نتائج البحث الحالية</span></div>
+    </div>
+
+    <div class="filters-panel">
+      <div class="filter-row">
+        <input id="q" class="input" type="text" placeholder="ابحث باسم الشيت، الفولدر، أو الوصف..." oninput="render()" />
+        <select id="topicSel" class="select" onchange="render()">
+          <option value="ALL">كل المواضيع</option>
+        </select>
+        <select id="folderSel" class="select" onchange="render()">
+          <option value="ALL">كل الفولدرات</option>
+        </select>
+        <select id="sortSel" class="select" onchange="render()">
+          <option value="newest">الأحدث تحديثاً أولاً</option>
+          <option value="topic">ترتيب حسب الموضوع</option>
+          <option value="name">أبجدياً (أ - ي)</option>
+        </select>
+      </div>
+
+      <div class="chips-row">
+        <button class="chip active" data-filter="ALL" onclick="setQuickFilter('ALL', this)">الكل</button>
+        <button class="chip" data-filter="cloud" onclick="setQuickFilter('cloud', this)">Google Sheets فقط</button>
+        <button class="chip" data-filter="local" onclick="setQuickFilter('local', this)">Excel فقط</button>
+        <button class="chip" data-filter="today" onclick="setQuickFilter('today', this)">محدّث اليوم</button>
+        <button class="chip" data-filter="week" onclick="setQuickFilter('week', this)">آخر 7 أيام</button>
+      </div>
     </div>
 
     <div id="list" class="grid"></div>
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
     const SUPABASE_URL = "https://yrnhdwjyxyevdkzushuv.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_2XyA6W50-rMNw6J7Ld5Uaw_WnqqkZJY";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // ضع هنا رابط Web App من Apps Script لتشغيل المزامنة بضغطة زر
+    const APPS_SCRIPT_WEBHOOK_URL = "PUT_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
 
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let rows = [];
+    let quickFilter = "ALL";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
+    }
+
+    async function triggerDriveSync() {
+      if (!APPS_SCRIPT_WEBHOOK_URL || APPS_SCRIPT_WEBHOOK_URL.includes("PUT_YOUR")) {
+        showToast("⚠️ ضع رابط Web App من Apps Script أولاً في الكود لتفعيل المزامنة المباشرة");
+        return;
+      }
+      const btn = document.getElementById("driveSyncBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري سحب الجديد من Drive...";
+      try {
+        const res = await fetch(APPS_SCRIPT_WEBHOOK_URL, { method: "GET" });
+        const data = await res.json();
+        if (data.status === "ok") {
+          showToast("✅ تمت المزامنة بنجاح (" + data.synced + " ملف)");
+          await loadSheets();
+        } else {
+          showToast("❌ خطأ: " + (data.message || "فشلت المزامنة"));
+        }
+      } catch (err) {
+        showToast("⚠️ تعذر الاتصال بالـ Webhook، تأكد من صلاحية Anyone");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ مزامنة Drive الآن";
+      }
+    }
 
     async function loadSheets() {
-      document.getElementById("metaText").textContent = "جاري جلب أحدث البيانات...";
+      document.getElementById("metaText").textContent = "جاري تحديث البيانات...";
       const { data, error } = await db
         .from("motive_sheets")
         .select("*")
-        .order("topic", { ascending: true })
         .order("last_updated", { ascending: false });
 
       if (error) {
         document.getElementById("metaText").textContent = "خطأ في الاتصال: " + error.message;
+        document.getElementById("connDot").classList.add("offline");
         return;
       }
 
+      document.getElementById("connDot").classList.remove("offline");
       rows = data || [];
-      document.getElementById("metaText").textContent = "محدّث لحظياً • الإجمالي: " + rows.length + " شيت";
-      buildTopics();
+      
+      const cloudCount = rows.filter(r => r.source_type === "cloud").length;
+      const localCount = rows.filter(r => r.source_type !== "cloud").length;
+      document.getElementById("statTotal").textContent = rows.length;
+      document.getElementById("statCloud").textContent = cloudCount;
+      document.getElementById("statLocal").textContent = localCount;
+      document.getElementById("metaText").textContent = "متصل لحظياً • آخر فحص: " + new Date().toLocaleTimeString("ar-EG", { hour: '2-digit', minute: '2-digit' });
+
+      buildDropdowns();
       render();
     }
 
-    function buildTopics() {
-      const sel = document.getElementById("topicSel");
-      const prev = sel.value;
-      const topics = [...new Set(rows.map(function (r) { return r.topic; }).filter(Boolean))];
-      sel.innerHTML = '<option value="ALL">كل المواضيع (' + rows.length + ')</option>' +
-        topics.map(function (t) { return '<option value="' + escapeAttr(t) + '">' + escapeHtml(t) + '</option>'; }).join("");
-      if (topics.indexOf(prev) !== -1) sel.value = prev;
+    function buildDropdowns() {
+      // المواضيع
+      const topicSel = document.getElementById("topicSel");
+      const prevTopic = topicSel.value;
+      const topics = [...new Set(rows.map(r => r.topic).filter(Boolean))].sort();
+      topicSel.innerHTML = '<option value="ALL">كل المواضيع (' + topics.length + ')</option>' +
+        topics.map(t => '<option value="' + escapeAttr(t) + '">' + escapeHtml(t) + '</option>').join("");
+      if (topics.includes(prevTopic)) topicSel.value = prevTopic;
+
+      // الفولدرات الرئيسية
+      const folderSel = document.getElementById("folderSel");
+      const prevFolder = folderSel.value;
+      const folders = [...new Set(rows.map(r => (r.location_path || "").split(" / ")[0]).filter(Boolean))].sort();
+      folderSel.innerHTML = '<option value="ALL">كل الفولدرات (' + folders.length + ')</option>' +
+        folders.map(f => '<option value="' + escapeAttr(f) + '">📁 ' + escapeHtml(f) + '</option>').join("");
+      if (folders.includes(prevFolder)) folderSel.value = prevFolder;
+    }
+
+    function setQuickFilter(type, el) {
+      quickFilter = type;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      render();
     }
 
     function render() {
       const q = (document.getElementById("q").value || "").toLowerCase().trim();
       const t = document.getElementById("topicSel").value;
+      const f = document.getElementById("folderSel").value;
       const sortBy = document.getElementById("sortSel").value;
 
-      let filtered = rows.filter(function (r) {
-        const okT = (t === "ALL" || r.topic === t);
-        const hay = ((r.title || "") + " " + (r.topic || "") + " " + (r.description || "") + " " + (r.location_path || "")).toLowerCase();
-        return okT && (!q || hay.indexOf(q) !== -1);
+      const now = Date.now();
+      const oneDay = 24 * 60 * 60 * 1000;
+      const sevenDays = 7 * oneDay;
+
+      let filtered = rows.filter(r => {
+        if (t !== "ALL" && r.topic !== t) return false;
+        const rootFolder = (r.location_path || "").split(" / ")[0];
+        if (f !== "ALL" && rootFolder !== f) return false;
+
+        if (quickFilter === "cloud" && r.source_type !== "cloud") return false;
+        if (quickFilter === "local" && r.source_type === "cloud") return false;
+        if (quickFilter === "today") {
+          const diff = now - new Date(r.last_updated).getTime();
+          if (diff > oneDay) return false;
+        }
+        if (quickFilter === "week") {
+          const diff = now - new Date(r.last_updated).getTime();
+          if (diff > sevenDays) return false;
+        }
+
+        if (q) {
+          const hay = ((r.title || "") + " " + (r.topic || "") + " " + (r.description || "") + " " + (r.location_path || "")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
 
       if (sortBy === "newest") {
-        filtered.sort(function (a, b) { return new Date(b.last_updated) - new Date(a.last_updated); });
+        filtered.sort((a, b) => new Date(b.last_updated) - new Date(a.last_updated));
+      } else if (sortBy === "topic") {
+        filtered.sort((a, b) => (a.topic || "").localeCompare(b.topic || "", "ar"));
       } else if (sortBy === "name") {
-        filtered.sort(function (a, b) { return (a.title || "").localeCompare(b.title || "", "ar"); });
+        filtered.sort((a, b) => (a.title || "").localeCompare(b.title || "", "ar"));
       }
+
+      document.getElementById("statShown").textContent = filtered.length;
 
       const listEl = document.getElementById("list");
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="empty">لا توجد شيتات مطابقة.</div>';
+        listEl.innerHTML = '<div class="empty">لا توجد شيتات تطابق الفلاتر الحالية.</div>';
         return;
       }
 
-      listEl.innerHTML = filtered.map(function (r) {
+      listEl.innerHTML = filtered.map(r => {
         const dt = r.last_updated ? new Date(r.last_updated).toLocaleString("sv-SE").slice(0, 16) : "-";
         const safeUrl = escapeAttr(r.sheet_url || "#");
+        const isCloud = r.source_type === "cloud";
+        const badgeClass = isCloud ? "type-cloud" : "type-local";
+        const badgeText = isCloud ? "Google Sheet" : "Excel";
+
         return (
           '<div class="card">' +
             '<div>' +
-              '<div class="topic-tag">' + escapeHtml(r.topic || "") + '</div>' +
-              '<a class="sheet-link" href="' + safeUrl + '" target="_blank" rel="noopener"><span>↗</span> ' + escapeHtml(r.title || "") + '</a>' +
-              '<div class="meta"><strong>آخر تحديث:</strong> ' + escapeHtml(dt) + '</div>' +
-              '<div class="meta"><strong>المحتوى:</strong> ' + escapeHtml(r.description || "-") + '</div>' +
-              '<div class="meta"><strong>المكان:</strong> ' + escapeHtml(r.location_path || "") + '</div>' +
+              '<div class="card-top">' +
+                '<span class="topic-tag">' + escapeHtml(r.topic || "") + '</span>' +
+                '<span class="type-badge ' + badgeClass + '">' + badgeText + '</span>' +
+              '</div>' +
+              '<a class="sheet-link" href="' + safeUrl + '" target="_blank" rel="noopener">↗ ' + escapeHtml(r.title || "") + '</a>' +
+              '<div class="meta"><strong>🕒 التحديث:</strong> ' + escapeHtml(dt) + '</div>' +
+              '<div class="meta"><strong>📁 المسار:</strong> ' + escapeHtml(r.location_path || "") + '</div>' +
             '</div>' +
-            '<a class="open-btn" href="' + safeUrl + '" target="_blank" rel="noopener">فتح الشيت مباشرة</a>' +
+            '<div class="card-actions">' +
+              '<a class="open-btn" href="' + safeUrl + '" target="_blank" rel="noopener">فتح الشيت</a>' +
+              '<button class="copy-btn" onclick="copyLink('' + safeUrl + '')">نسخ الرابط</button>' +
+            '</div>' +
           '</div>'
         );
       }).join("");
+    }
+
+    function copyLink(url) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast("📋 تم نسخ رابط الشيت!");
+      });
     }
 
     function escapeHtml(str) {
@@ -238,7 +476,7 @@
     }
 
     db.channel("motive-sheets-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "motive_sheets" }, function () {
+      .on("postgres_changes", { event: "*", schema: "public", table: "motive_sheets" }, () => {
         loadSheets();
       })
       .subscribe();
