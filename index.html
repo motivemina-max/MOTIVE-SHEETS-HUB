@@ -56,8 +56,9 @@
     .btn-sync { background: #10b981; color: #fff; }
     .btn-sync:hover { background: #059669; }
     .btn-sync:disabled { background: #64748b; cursor: not-allowed; opacity: 0.8; }
+    .btn-config { background: #334155; color: #fff; }
+    .btn-config:hover { background: #475569; }
 
-    /* شريط الإحصائيات السريعة */
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -74,7 +75,6 @@
     .stat-box strong { display: block; font-size: 1.25rem; color: #0f172a; font-weight: 800; }
     .stat-box span { font-size: 0.78rem; color: #64748b; font-weight: 600; }
 
-    /* الفلاتر المتطورة */
     .filters-panel {
       background: #fff;
       border: 1px solid #e2e8f0;
@@ -103,7 +103,6 @@
     .input { flex: 2; min-width: 220px; }
     .select { flex: 1; min-width: 170px; }
 
-    /* أزرار الفلترة السريعة (Chips) */
     .chips-row {
       display: flex;
       gap: 6px;
@@ -129,7 +128,6 @@
       border-color: #1e293b;
     }
 
-    /* الشبكة والكروت */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -207,7 +205,19 @@
     }
     .copy-btn:hover { background: #e2e8f0; }
 
-    /* Toast إشعار منبثق */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9998;
+    }
+    .modal {
+      background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 480px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .modal p { font-size: 0.84rem; color: #475569; margin-bottom: 12px; line-height: 1.5; }
+    .modal input { width: 100%; margin-bottom: 12px; direction: ltr; text-align: left; }
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -243,8 +253,9 @@
         <small id="metaText">جاري الاتصال بقاعدة البيانات...</small>
       </div>
       <div class="header-actions">
-        <button id="driveSyncBtn" class="btn btn-sync" onclick="triggerDriveSync()">⚡ مزامنة Drive الآن</button>
-        <button class="btn btn-primary" onclick="loadSheets()">⟳ تحديث القائمة</button>
+        <button id="driveSyncBtn" class="btn btn-sync" onclick="triggerDriveSync()">مزامنة Drive الآن</button>
+        <button class="btn btn-primary" onclick="loadSheets()">تحديث القائمة</button>
+        <button class="btn btn-config" onclick="openWebhookModal()" title="إعداد رابط المزامنة">إعدادات</button>
       </div>
     </div>
 
@@ -283,49 +294,84 @@
     <div id="list" class="grid"></div>
   </div>
 
+  <div id="webhookModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>إعداد رابط مزامنة Google Drive</h3>
+      <p>الصق رابط الـ Web App URL من Google Apps Script الذي يبدأ بـ https://script.google.com/macros/s/.../exec ليتم حفظه وتشغيل زر المزامنة فوراً:</p>
+      <input id="webhookInput" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="modal-btns">
+        <button class="btn btn-config" onclick="closeWebhookModal()">إلغاء</button>
+        <button class="btn btn-sync" onclick="saveWebhookUrl()">حفظ الرابط</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
     const SUPABASE_URL = "https://yrnhdwjyxyevdkzushuv.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_2XyA6W50-rMNw6J7Ld5Uaw_WnqqkZJY";
-    
-    // ضع هنا رابط Web App من Apps Script لتشغيل المزامنة بضغطة زر
-    const APPS_SCRIPT_WEBHOOK_URL = "PUT_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const DEFAULT_WEBHOOK_URL = "";
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let rows = [];
     let quickFilter = "ALL";
+
+    function getWebhookUrl() {
+      return (localStorage.getItem("motive_apps_script_webhook") || DEFAULT_WEBHOOK_URL || "").trim();
+    }
+
+    function openWebhookModal() {
+      document.getElementById("webhookInput").value = getWebhookUrl();
+      document.getElementById("webhookModal").style.display = "flex";
+    }
+
+    function closeWebhookModal() {
+      document.getElementById("webhookModal").style.display = "none";
+    }
+
+    function saveWebhookUrl() {
+      const val = (document.getElementById("webhookInput").value || "").trim();
+      localStorage.setItem("motive_apps_script_webhook", val);
+      closeWebhookModal();
+      showToast(val ? "تم حفظ رابط المزامنة بنجاح" : "تم مسح الرابط");
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3500);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3800);
     }
 
     async function triggerDriveSync() {
-      if (!APPS_SCRIPT_WEBHOOK_URL || APPS_SCRIPT_WEBHOOK_URL.includes("PUT_YOUR")) {
-        showToast("⚠️ ضع رابط Web App من Apps Script أولاً في الكود لتفعيل المزامنة المباشرة");
+      const webhookUrl = getWebhookUrl();
+      if (!webhookUrl) {
+        openWebhookModal();
+        showToast("الصق رابط Web App من Apps Script أولاً");
         return;
       }
+
       const btn = document.getElementById("driveSyncBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ جاري سحب الجديد من Drive...";
+      btn.textContent = "جاري سحب الجديد من Drive...";
+
       try {
-        const res = await fetch(APPS_SCRIPT_WEBHOOK_URL, { method: "GET" });
+        const res = await fetch(webhookUrl, { method: "GET" });
         const data = await res.json();
         if (data.status === "ok") {
-          showToast("✅ تمت المزامنة بنجاح (" + data.synced + " ملف)");
+          const delText = data.deleted ? " • محذوف: " + data.deleted : "";
+          showToast("تمت المزامنة (" + data.synced + " ملف" + delText + ")");
           await loadSheets();
         } else {
-          showToast("❌ خطأ: " + (data.message || "فشلت المزامنة"));
+          showToast("خطأ: " + (data.message || "فشلت المزامنة"));
         }
       } catch (err) {
-        showToast("⚠️ تعذر الاتصال بالـ Webhook، تأكد من صلاحية Anyone");
+        showToast("تعذر الاتصال بالـ Webhook، تأكد من صلاحية Anyone");
       } finally {
         btn.disabled = false;
-        btn.textContent = "⚡ مزامنة Drive الآن";
+        btn.textContent = "مزامنة Drive الآن";
       }
     }
 
@@ -344,20 +390,19 @@
 
       document.getElementById("connDot").classList.remove("offline");
       rows = data || [];
-      
+
       const cloudCount = rows.filter(r => r.source_type === "cloud").length;
       const localCount = rows.filter(r => r.source_type !== "cloud").length;
       document.getElementById("statTotal").textContent = rows.length;
       document.getElementById("statCloud").textContent = cloudCount;
       document.getElementById("statLocal").textContent = localCount;
-      document.getElementById("metaText").textContent = "متصل لحظياً • آخر فحص: " + new Date().toLocaleTimeString("ar-EG", { hour: '2-digit', minute: '2-digit' });
+      document.getElementById("metaText").textContent = "متصل لحظياً • آخر فحص: " + new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
 
       buildDropdowns();
       render();
     }
 
     function buildDropdowns() {
-      // المواضيع
       const topicSel = document.getElementById("topicSel");
       const prevTopic = topicSel.value;
       const topics = [...new Set(rows.map(r => r.topic).filter(Boolean))].sort();
@@ -365,7 +410,6 @@
         topics.map(t => '<option value="' + escapeAttr(t) + '">' + escapeHtml(t) + '</option>').join("");
       if (topics.includes(prevTopic)) topicSel.value = prevTopic;
 
-      // الفولدرات الرئيسية
       const folderSel = document.getElementById("folderSel");
       const prevFolder = folderSel.value;
       const folders = [...new Set(rows.map(r => (r.location_path || "").split(" / ")[0]).filter(Boolean))].sort();
@@ -430,7 +474,7 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(r => {
+      listEl.innerHTML = filtered.map((r, idx) => {
         const dt = r.last_updated ? new Date(r.last_updated).toLocaleString("sv-SE").slice(0, 16) : "-";
         const safeUrl = escapeAttr(r.sheet_url || "#");
         const isCloud = r.source_type === "cloud";
@@ -444,22 +488,26 @@
                 '<span class="topic-tag">' + escapeHtml(r.topic || "") + '</span>' +
                 '<span class="type-badge ' + badgeClass + '">' + badgeText + '</span>' +
               '</div>' +
-              '<a class="sheet-link" href="' + safeUrl + '" target="_blank" rel="noopener">↗ ' + escapeHtml(r.title || "") + '</a>' +
-              '<div class="meta"><strong>🕒 التحديث:</strong> ' + escapeHtml(dt) + '</div>' +
-              '<div class="meta"><strong>📁 المسار:</strong> ' + escapeHtml(r.location_path || "") + '</div>' +
+              '<a class="sheet-link" href="' + safeUrl + '" target="_blank" rel="noopener">' + escapeHtml(r.title || "") + '</a>' +
+              '<div class="meta"><strong>التحديث:</strong> ' + escapeHtml(dt) + '</div>' +
+              '<div class="meta"><strong>المسار:</strong> ' + escapeHtml(r.location_path || "") + '</div>' +
             '</div>' +
             '<div class="card-actions">' +
               '<a class="open-btn" href="' + safeUrl + '" target="_blank" rel="noopener">فتح الشيت</a>' +
-              '<button class="copy-btn" onclick="copyLink('' + safeUrl + '')">نسخ الرابط</button>' +
+              '<button class="copy-btn" onclick="copyByIndex(' + idx + ')">نسخ الرابط</button>' +
             '</div>' +
           '</div>'
         );
       }).join("");
+
+      window._renderedRows = filtered;
     }
 
-    function copyLink(url) {
-      navigator.clipboard.writeText(url).then(() => {
-        showToast("📋 تم نسخ رابط الشيت!");
+    function copyByIndex(idx) {
+      const item = (window._renderedRows || [])[idx];
+      if (!item || !item.sheet_url) return;
+      navigator.clipboard.writeText(item.sheet_url).then(() => {
+        showToast("تم نسخ رابط الشيت");
       });
     }
 
